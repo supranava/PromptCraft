@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Vipers // Recruitment Terminal v4.1</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for the Cyberpunk aesthetic */
+        body {
+            background-color: #0d0d1a; /* Very dark purple/blue */
+            font-family: 'Inter', monospace;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><text x="0" y="28" style="font-family: monospace; font-size: 30px; fill: %2300ffc8;">»</text></svg>') 16 16, auto;
+        }
+
+        /* Neon Glow Effect for Text and Borders */
+        .neon-text {
+            color: #00ffc8; /* Bright Cyan */
+            text-shadow: 0 0 5px #00ffc8, 0 0 10px #00ffc8, 0 0 20px rgba(0, 255, 200, 0.4);
+        }
+
+        .neon-border {
+            border-color: #f06292; /* Bright Pink */
+            box-shadow: 0 0 5px #f06292, 0 0 15px rgba(240, 98, 146, 0.6);
+        }
+
+        .neon-button {
+            transition: all 0.3s ease-in-out;
+            background-color: #1a1a2e; /* Darker background for contrast */
+        }
+
+        .neon-button:hover {
+            box-shadow: 0 0 5px #00ffc8, 0 0 15px #00ffc8, 0 0 30px rgba(0, 255, 200, 0.8);
+            background-color: #00ffc833;
+            transform: translateY(-2px);
+        }
+        
+        /* Glitch Effect on Main Title - CSS animation */
+        @keyframes glitch {
+            0% { text-shadow: 2px 2px 0 #f06292, -2px -2px 0 #00ffc8; transform: translate(0); }
+            10% { text-shadow: -2px -2px 0 #f06292, 2px 2px 0 #00ffc8; transform: translate(-1px, 1px); }
+            20% { text-shadow: 2px -2px 0 #f06292, -2px 2px 0 #00ffc8; transform: translate(-1px, -1px); }
+            30% { text-shadow: -2px 2px 0 #f06292, 2px -2px 0 #00ffc8; transform: translate(1px, 1px); }
+            40% { text-shadow: 2px 2px 0 #f06292, -2px -2px 0 #00ffc8; transform: translate(1px, -1px); }
+            50% { text-shadow: 0 0 0, 0 0 0; transform: translate(0); }
+            100% { text-shadow: 0 0 0, 0 0 0; transform: translate(0); }
+        }
+
+        .glitch-title {
+            animation: glitch 4s infinite alternate;
+        }
+
+    </style>
+    <script>
+        // Set up the global variables for Firebase if needed (not used in this aesthetic-only example)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+    </script>
+</head>
+<body class="min-h-screen p-4 md:p-10 flex items-center justify-center font-mono">
+    
+    <div id="portal-terminal" class="w-full max-w-4xl p-6 md:p-10 border-4 rounded-xl neon-border text-gray-200">
+        
+        <!-- Header / Status Bar -->
+        <div class="flex justify-between items-center mb-6 border-b border-fuchsia-700 pb-3">
+            <h1 class="text-3xl md:text-5xl font-extrabold neon-text glitch-title">
+                NEON VIPERS // 04.1
+            </h1>
+            <span id="status-bar" class="text-sm uppercase tracking-widest text-fuchsia-400">
+                STATUS: OFFLINE
+            </span>
+        </div>
+
+        <!-- Content Area -->
+        <div id="content-screen">
+            
+            <!-- 1. INTRO SCREEN -->
+            <div id="screen-intro" data-screen="intro">
+                <p class="mb-4 text-xl">>>> <span class="text-fuchsia-400">ACCESS LOG:</span> INITIATED</p>
+                <p class="mb-6 leading-relaxed text-sm md:text-base">
+                    You've found the wire. The deep signal. The sprawl outside is a lie painted in chrome and shadows, but here, in the dark, is truth. The Neon Vipers run the South Sector's data streams and contraband rings. We don't ask for loyalty, we buy skill. Prove you're not just another synth-sheep.
+                </p>
+                <p class="mb-6 text-fuchsia-400 text-sm md:text-base">
+                    <span class="neon-text">WARNING:</span> This portal will test your core traits. Data is non-reversible. Proceed? [Y/N]
+                </p>
+                <button onclick="nextScreen('form')" class="w-full neon-button py-3 px-6 rounded-lg text-lg uppercase tracking-wider neon-text neon-border mt-4">
+                    <span class="neon-text font-bold">[Y] ACCEPT PROTOCOL</span>
+                </button>
+            </div>
+
+            <!-- 2. APPLICATION FORM SCREEN -->
+            <div id="screen-form" data-screen="form" class="hidden">
+                <p class="mb-6 text-xl neon-text border-b border-cyan-700 pb-2">
+                    // 01_IDENTITY_SCRAMBLE
+                </p>
+
+                <form id="application-form" onsubmit="event.preventDefault(); submitForm()">
+                    
+                    <div class="mb-6">
+                        <label for="handle" class="block mb-2 text-cyan-400 uppercase tracking-widest text-sm">Designation / Handle</label>
+                        <input type="text" id="handle" required class="w-full p-3 bg-gray-800 border-2 border-cyan-400 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-400 text-gray-100 neon-text" placeholder="Ghost_47 or Chrome_Junkie">
+                    </div>
+
+                    <div class="mb-6">
+                        <label for="age" class="block mb-2 text-cyan-400 uppercase tracking-widest text-sm">Age (Estimated Cycles)</label>
+                        <input type="number" id="age" required min="16" max="99" class="w-full p-3 bg-gray-800 border-2 border-cyan-400 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-400 text-gray-100 neon-text" placeholder="21">
+                    </div>
+
+                    <div class="mb-6">
+                        <label for="implants" class="block mb-2 text-cyan-400 uppercase tracking-widest text-sm">Primary Cybernetic Trait</label>
+                        <select id="implants" required class="w-full p-3 bg-gray-800 border-2 border-cyan-400 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-400 text-gray-100 neon-text">
+                            <option value="" disabled selected>Select primary augmentation type</option>
+                            <option value="neural">Neural Interface / Datajack (Mind/Tech)</option>
+                            <option value="combat">Subdermal Armor / Mantis Blades (Body/Combat)</option>
+                            <option value="social">Voice Modulator / Bio-Lace (Face/Influence)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="w-full neon-button py-3 px-6 rounded-lg text-lg uppercase tracking-wider neon-text neon-border mt-6">
+                        PROCEED TO APTITUDE TEST
+                    </button>
+                </form>
+            </div>
+
+            <!-- 3. APTITUDE TEST SCREEN -->
+            <div id="screen-aptitude" data-screen="aptitude" class="hidden">
+                <p class="mb-6 text-xl neon-text border-b border-fuchsia-700 pb-2">
+                    // 02_WORTH_PROTOCOL: CORE INSTINCT
+                </p>
+                <p class="mb-8 text-sm md:text-base leading-relaxed">
+                    A flash alert: The corporate guards are converging on your position. You have 30 seconds to react. Your choice here defines your core operational instinct.
+                </p>
+
+                <div class="space-y-4">
+                    <button onclick="setAptitude('intel')" class="w-full text-left neon-button py-3 px-4 rounded-lg text-sm md:text-base hover:text-cyan-400 border border-gray-700 hover:border-cyan-400">
+                        <span class="text-cyan-400">[A]</span> Initiate a quick-burst EMP to disable local surveillance, then find a hidden vent system. (STEALTH/TECH)
+                    </button>
+                    <button onclick="setAptitude('combat')" class="w-full text-left neon-button py-3 px-4 rounded-lg text-sm md:text-base hover:text-fuchsia-400 border border-gray-700 hover:border-fuchsia-400">
+                        <span class="text-fuchsia-400">[B]</span> Draw your weapon. Breach the nearest door and take out the incoming patrol point-blank. (DIRECT ACTION)
+                    </button>
+                    <button onclick="setAptitude('social')" class="w-full text-left neon-button py-3 px-4 rounded-lg text-sm md:text-base hover:text-green-400 border border-gray-700 hover:border-green-400">
+                        <span class="text-green-400">[C]</span> Call in an anonymous high-priority threat report on a nearby rival corp, creating a diversion for your escape. (STRATEGY/INFLUENCE)
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. RESULT SCREEN -->
+            <div id="screen-result" data-screen="result" class="hidden">
+                <p class="mb-6 text-xl neon-text border-b border-cyan-700 pb-2">
+                    // 03_ROLE_ASSIGNMENT: <span id="assigned-role" class="text-fuchsia-400">ROLE_PENDING</span>
+                </p>
+                <div id="role-details" class="p-6 rounded-md bg-gray-900 border border-fuchsia-400 neon-border">
+                    <!-- Dynamic content inserted here -->
+                </div>
+                
+                <p class="mt-8 text-sm text-center text-gray-500">
+                    Your credentials have been securely transmitted to the Viper Net. Wait for the encrypted ping.
+                </p>
+            </div>
+            
+            <!-- Error/Message Box -->
+            <div id="message-box" class="fixed top-0 left-0 right-0 p-4 text-center bg-red-900 text-red-300 hidden border-b border-red-500">
+                <p id="message-text"></p>
+            </div>
+
+        </div>
+        
+    </div>
+
+    <script>
+        let userData = {};
+        let currentScreen = 'intro';
+
+        const statusBar = document.getElementById('status-bar');
+        const contentScreen = document.getElementById('content-screen');
+        const messageBox = document.getElementById('message-box');
+        const messageText = document.getElementById('message-text');
+
+        // --- Core UI Management ---
+
+        /**
+         * Simulates a system error/message display (instead of alert())
+         * @param {string} message The message to display.
+         */
+        function displayMessage(message, isError = true) {
+            messageText.textContent = `SYSTEM ALERT: ${message}`;
+            messageBox.className = `fixed top-0 left-0 right-0 p-4 text-center ${isError ? 'bg-red-900 text-red-300 border-b border-red-500' : 'bg-green-900 text-green-300 border-b border-green-500'}`;
+            messageBox.style.display = 'block';
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+            }, 3000);
+        }
+
+        /**
+         * Handles screen transitions by hiding/showing containers.
+         * @param {string} targetScreen The ID suffix of the screen to show (e.g., 'form', 'aptitude').
+         */
+        function nextScreen(targetScreen) {
+            document.querySelectorAll('[data-screen]').forEach(screen => {
+                screen.classList.add('hidden');
+            });
+
+            const next = document.getElementById(`screen-${targetScreen}`);
+            if (next) {
+                next.classList.remove('hidden');
+                currentScreen = targetScreen;
+                statusBar.textContent = `STATUS: ${targetScreen.toUpperCase()}_PROTOCOL`;
+                window.scrollTo(0, 0); // Scroll to top for new screen
+                displayMessage(`Accessing ${targetScreen}...`, false);
+            }
+        }
+
+        // --- Form Submission Logic ---
+
+        function submitForm() {
+            const handle = document.getElementById('handle').value.trim();
+            const age = document.getElementById('age').value;
+            const implants = document.getElementById('implants').value;
+
+            if (!handle || !age || !implants) {
+                displayMessage("INPUT ERROR: All identity fields must be completed. Re-evaluate.");
+                return;
+            }
+
+            userData = { handle, age, implants };
+            nextScreen('aptitude');
+        }
+
+        // --- Role Assignment Logic ---
+
+        function setAptitude(aptitudeChoice) {
+            userData.aptitude = aptitudeChoice;
+            assignRole();
+            nextScreen('result');
+        }
+
+        function assignRole() {
+            const { implants, aptitude, handle } = userData;
+            let role = '';
+            let description = '';
+            let color = '';
+
+            // Priority 1: Direct action (Combat Implants + Combat Choice)
+            if (implants === 'combat' && aptitude === 'combat') {
+                role = 'Chrome Enforcer';
+                color = 'fuchsia';
+                description = `Your profile shows a lethal combination of augmented aggression and direct combat instinct. You are the **Iron Fist** of the Neon Vipers. You deal in close-quarters negation and high-impact extraction. Your word is muscle.`;
+            } 
+            // Priority 2: Stealth/Tech (Neural Implants + Intel Choice)
+            else if (implants === 'neural' && aptitude === 'intel') {
+                role = 'Data Phantom';
+                color = 'cyan';
+                description = `A true Netrunner. Your implants link seamlessly with your strategic, stealth-based core. You are the **Ghost** in the wire, harvesting secrets and crippling systems before the enemy knows you're there.`;
+            }
+            // Priority 3: Fixer/Social (Social Implants + Social Choice)
+            else if (implants === 'social' && aptitude === 'social') {
+                role = 'Influence Broker';
+                color = 'green';
+                description = `You wield words and reputation, not steel or code. Your ability to manipulate scenarios and forge alliances makes you the **Voice** of the gang, controlling the flow of goods and information from the shadows.`;
+            }
+            // Mixed/Secondary Roles
+            else if (implants === 'neural' || aptitude === 'intel') {
+                role = 'Code Runner (Mixed Tech)';
+                color = 'cyan';
+                description = `While your approach is tactical, your core instinct leans towards data. You will operate as a forward scout and encrypted messenger, using tech to evade and survive.`;
+            }
+            else if (implants === 'combat' || aptitude === 'combat') {
+                role = 'Shock Trooper (Mixed Combat)';
+                color = 'fuchsia';
+                description = `A solid combat baseline. You'll serve as frontline defense and distraction, valued for your durability and willingness to engage directly.`;
+            }
+            else {
+                role = 'Street Scavenger (Generalist)';
+                color = 'yellow';
+                description = `Your profile is balanced. You're a dependable asset for general tasks, recon, and filling in gaps where specific expertise isn't required. You'll earn your specialization.`;
+            }
+
+            // Update Result Screen
+            document.getElementById('assigned-role').textContent = role;
+            document.getElementById('assigned-role').classList.remove('text-fuchsia-400', 'text-cyan-400', 'text-green-400', 'text-yellow-400');
+            document.getElementById('assigned-role').classList.add(`text-${color}-400`);
+            
+            document.getElementById('role-details').innerHTML = `
+                <p class="text-lg mb-2 text-${color}-400">${handle}, welcome to the Neon Vipers.</p>
+                <p class="text-2xl font-bold mb-4 uppercase tracking-widest text-${color}-400">${role}</p>
+                <p class="text-gray-300 leading-relaxed">${description}</p>
+            `;
+        }
+
+        // Initialize to Intro Screen
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initial status update
+            statusBar.textContent = "STATUS: ONLINE_WAITING";
+            nextScreen('intro');
+        });
+    </script>
+</body>
+</html>
